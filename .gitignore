@@ -1,0 +1,11 @@
+rootfs/
+dist/
+iso/
+*.iso
+*.img
+*.deb
+*.log
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
