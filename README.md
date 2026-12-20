@@ -8,7 +8,7 @@ about 290 MB used at idle on the desktop.
 
 ## Download
 
-**[Ishu OS 1.0 ISO (490 MB)](https://drive.google.com/file/d/103V7qrD9Q51dsyX37MAV8f0F8o1w15fs/view?usp=drivesdk)**
+**[Ishu OS 1.0 ISO (490 MB)](https://github.com/ishuisgoat67-sudo/ishu-os/releases/download/v1.0/Ishu-OS-1.0-amd64.iso)**
 
 SHA-256: `8c45716de2321d7dd11263559ee9a0ddb0ae52d248d92618908f568999ce0d87`
 
