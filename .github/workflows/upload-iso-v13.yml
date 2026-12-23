@@ -1,0 +1,47 @@
+name: Upload ISO to release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download ISO and attach to v1.3 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -L -o Ishu-OS-1.3-amd64.iso "https://drive.usercontent.google.com/download?id=1v_ky1gLKmtP3L_kKcjxKgMEjeNOdbka1&export=download&confirm=t"
+          ls -lh Ishu-OS-1.3-amd64.iso
+          test "$(stat -c%s Ishu-OS-1.3-amd64.iso)" = "486621184"
+          echo "af1dadcd8ce0123936315c10c095491eda15e45da7c933661e12cdd9e697ae09  Ishu-OS-1.3-amd64.iso" | sha256sum -c -
+          cat > notes.md <<'EOF'
+          Ishu OS 1.3 is a bug fix patch.
+
+          What's fixed:
+          - Security fixes: Wi-Fi and file names can no longer run commands, lock screen stays locked on wrong password
+          - Installer fixes: only the user you create remains, password no longer appears in the install log, alongside install partition selection is safer
+          - Firewall actually installed and on by default, switch shows the real state
+          - Intel graphics and Steam driver files restored, driver wording corrected
+          - Build is reproducible from the README
+          - Stability and performance improvements, plus many small bug fixes
+
+          All themes and customization from before are still here: Ishu (default), Frutiger Aero, Aero Seven and Eleven.
+
+          487 MB installer ISO. Runs on PCs with 1 GB of RAM, about 290 MB idle. Steam ready, Intel HD/UHD graphics support, BIOS + UEFI Secure Boot.
+
+          Website: https://ishuos.netlify.app/
+
+          How to install: Download the ISO, write it to a USB, boot from USB, install, restart. Back up your files first — there is no live mode, this is a real install.
+
+          Ishu OS is still in development. We have made a stable build, but please expect minor bugs. Real-hardware testing is still ongoing.
+
+          SHA256: af1dadcd8ce0123936315c10c095491eda15e45da7c933661e12cdd9e697ae09
+          EOF
+          if gh release view v1.3 --repo ishuisgoat67-sudo/ishu-os >/dev/null 2>&1; then
+            gh release upload v1.3 Ishu-OS-1.3-amd64.iso --repo ishuisgoat67-sudo/ishu-os --clobber
+            gh release edit v1.3 --repo ishuisgoat67-sudo/ishu-os --title "Ishu OS 1.3 — Bug Fix Patch" --notes-file notes.md --latest
+          else
+            gh release create v1.3 Ishu-OS-1.3-amd64.iso --repo ishuisgoat67-sudo/ishu-os --title "Ishu OS 1.3 — Bug Fix Patch" --notes-file notes.md --latest
+          fi
+          gh release view v1.3 --repo ishuisgoat67-sudo/ishu-os
