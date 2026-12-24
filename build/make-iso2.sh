@@ -4,12 +4,12 @@
 # mtools (mmd/mcopy), kmod (depmod), xz/zstd. grub-mkimage and mkfs.vfat
 # fall back to the copies inside rootfs/ (via chroot) when absent on host.
 # Output: $ISHU_OUTDIR/Ishu-OS-$ISHU_VERSION-amd64.iso
-#   ISHU_VERSION default 1.3; ISHU_OUTDIR default ~/workspace/your_files/ishu-os
+#   ISHU_VERSION default 1.3.1; ISHU_OUTDIR default ~/workspace/your_files/ishu-os
 #   when that exists, else ./out (fresh clone).
 set -eu
 cd "$(dirname "$0")"
 ROOT=rootfs
-ISHU_VERSION="${ISHU_VERSION:-1.3}"
+ISHU_VERSION="${ISHU_VERSION:-1.3.1}"
 if [ -z "${ISHU_OUTDIR:-}" ]; then
   if [ -d "$HOME/workspace/your_files" ]; then ISHU_OUTDIR="$HOME/workspace/your_files/ishu-os";
   else ISHU_OUTDIR="$PWD/out"; fi

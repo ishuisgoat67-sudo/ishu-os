@@ -15,6 +15,15 @@ teardown_chroot() { umount "$ROOT/dev" "$ROOT/proc" "$ROOT/sys" 2>/dev/null || t
 echo "== stale purge (build-machine junk must never ship) =="
 # H5: rootfs accumulates probe screenshots, caches and build leftovers
 # between builds. Purge them every finalize so fresh == shipped.
+# Reset shipped desktop config to clean Ishu defaults: build/video
+# sessions leave preset/wallpaper/slider files in home/ishu/.config that
+# the installer copies to the new user (Eleven preset shipped as
+# "default" in 1.3). Keep only picom configs + theme.
+if [ -d "$ROOT/home/ishu/.config/ishu" ]; then
+  find "$ROOT/home/ishu/.config/ishu" -type f \
+    ! -name 'picom.conf' ! -name 'picom-lite.conf' ! -name 'theme' -delete
+  printf 'dark\n' > "$ROOT/home/ishu/.config/ishu/theme"
+fi
 rm -rf "$ROOT/home/hatch" "$ROOT/root/build" "$ROOT/home/ishu/.cache" \
        "$ROOT/tmp/"* "$ROOT/var/tmp/"* "$ROOT/var/log/"* \
        "$ROOT/etc/.resolv.conf.systemd-resolved.bak"

@@ -9,6 +9,7 @@
 #     libvulkan_intel.so (i386), libvulkan_virtio.so, the Vulkan loader
 #     libvulkan.so.1* (both arch) and usr/share/vulkan/icd.d/intel*.json
 #   - libLLVM.so.* (both arch): libgallium/radeonsi/swrast link against it
+#   - libz3.so.* (both arch): libLLVM19 depends on it; removing it breaks Mesa
 #   - Intel VA-API: dri/iHD_drv_video.so, dri/i965_drv_video.so
 #   - ufw/iptables and kernel net/netfilter modules (see finalize.sh)
 # What goes instead: non-Intel Vulkan drivers (radeon/nouveau/lvp/
@@ -38,11 +39,30 @@ rm -rf "$ROOT/usr/share/vulkan/explicit_layer.d" \
        "$ROOT/usr/share/vulkan/implicit_layer.d"
 
 # large optional libraries whose packages are hard deps of something else
-rm -f "$ROOT"/usr/lib/x86_64-linux-gnu/libgs.so* \
-      "$ROOT"/usr/lib/x86_64-linux-gnu/libz3.so*
+# NOTE: libz3.so* must NOT be removed: libLLVM19 (Mesa) depends on it.
+# NOTE: libgs.so* must NOT be removed: ghostscript/CUPS depend on it.
+# NOTE: libflite_cmu_us_* must NOT be removed: mpv links them directly.
+# Qualcomm WCN3990 is an ARM SoC Wi-Fi chip, not x86 PC hardware
+rm -rf "$ROOT/usr/lib/firmware/ath10k/WCN3990"
 rm -rf "$ROOT/usr/share/poppler" \
        "$ROOT/usr/share/fonts/opentype/urw-base35" \
        "$ROOT/usr/share/ghostscript"
+# Qualcomm QCA4019 is a router SoC Wi-Fi chip, not x86 PC hardware
+rm -rf "$ROOT/usr/lib/firmware/ath10k/QCA4019"
+# CUPS translations/templates: keep English only (like other locales)
+find "$ROOT/usr/share/cups/locale" -mindepth 1 -maxdepth 1 -type d ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+find "$ROOT/usr/share/cups/templates" -mindepth 1 -maxdepth 1 -type d ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+rm -rf "$ROOT/usr/share/cups/doc-root"
+# Emoji font: subset to common ranges (939 of 1501 glyphs, ~7 MB saved
+# compressed) so restored libz3/libgs/flite fit the 500 MB budget.
+# Needs python3-fonttools on the build host; without it the full font
+# stays and the ISO stage will report over-limit.
+EMOJI="$ROOT/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+if [ -f "$EMOJI" ] && python3 -c 'import fontTools' 2>/dev/null; then
+  python3 -m fontTools.subset "$EMOJI" --output-file="$EMOJI.sub" \
+    --unicodes="U+2600-27BF,U+1F300-1F64F,U+1F680-1F6FF" 2>/dev/null \
+    && mv "$EMOJI.sub" "$EMOJI" || rm -f "$EMOJI.sub"
+fi
 # build leftovers
 rm -rf "$ROOT/usr/lib/gcc" "$ROOT/usr/libexec/gcc" \
        "$ROOT"/usr/bin/*gcc* "$ROOT"/usr/bin/*g++* "$ROOT"/usr/bin/cpp* \
@@ -72,6 +92,9 @@ for f in usr/lib/x86_64-linux-gnu/dri/iris_dri.so \
          usr/lib/x86_64-linux-gnu/libvulkan.so.1 \
          usr/lib/i386-linux-gnu/libvulkan.so.1 \
          usr/share/vulkan/icd.d/intel_icd.json \
+         usr/lib/x86_64-linux-gnu/libz3.so.4 \
+         usr/lib/i386-linux-gnu/libz3.so.4 \
+         usr/lib/x86_64-linux-gnu/libLLVM.so.19.1 \
          usr/sbin/ufw; do
   [ -e "$ROOT/$f" ] || echo "WARNING: $f missing after trim" >&2
 done

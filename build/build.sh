@@ -21,7 +21,7 @@ set -eu
 cd "$(dirname "$0")"
 ROOT=rootfs
 export DEBIAN_FRONTEND=noninteractive
-ISHU_VERSION="${ISHU_VERSION:-1.3}"; export ISHU_VERSION
+ISHU_VERSION="${ISHU_VERSION:-1.3.1}"; export ISHU_VERSION
 
 usage() { awk 'NR>1 && /^set -eu/{exit} NR>1{sub(/^# ?/,""); print}' "$0"; }
 
