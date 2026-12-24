@@ -1,4 +1,4 @@
-# Building Ishu OS 1.3
+# Building Ishu OS 1.3.1
 
 ## Host dependencies
 
@@ -6,7 +6,8 @@ Debian/Ubuntu package names:
 
 ```
 sudo apt install debootstrap squashfs-tools xorriso dosfstools mtools \
-  grub-pc-bin kmod xz-utils zstd rsync util-linux e2fsprogs
+  grub-pc-bin kmod xz-utils zstd rsync util-linux e2fsprogs \
+  python3-fonttools
 ```
 
 Run as root (the build uses `chroot` and bind mounts). `grub-mkimage` and

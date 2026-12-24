@@ -10,10 +10,10 @@ about 290 MB used at idle on the desktop.
 
 ## Download
 
-**[Ishu OS 1.3 ISO](https://github.com/ishuisgoat67-sudo/ishu-os/releases/download/v1.3/Ishu-OS-1.3-amd64.iso)**
-(release page: https://github.com/ishuisgoat67-sudo/ishu-os/releases/tag/v1.3)
+**[Ishu OS 1.3.1 ISO](https://github.com/ishuisgoat67-sudo/ishu-os/releases/download/v1.3.1/Ishu-OS-1.3.1-amd64.iso)**
+(release page: https://github.com/ishuisgoat67-sudo/ishu-os/releases/tag/v1.3.1)
 
-SHA-256: `af1dadcd8ce0123936315c10c095491eda15e45da7c933661e12cdd9e697ae09`
+SHA-256: `b62ba513b604b882edcad408d152cf20f5146c8c36c38a2672d34fee4e012b86`
 
 ## What it is
 
@@ -31,7 +31,9 @@ about 4,600 lines) with original icons and wallpapers.
 - **Games** — Intel HD/UHD/Iris/Xe drivers (Mesa iris/crocus DRI, ANV
   Vulkan, VA-API, amd64 and i386), Vulkan loader, 32-bit libraries and
   controller support ready for Steam. AMD/NVIDIA Vulkan drivers are not
-  bundled (size limit); basic AMD/Nouveau display drivers are included
+  bundled (size limit), and the amdgpu/nouveau/radeon kernel modules are
+  not included either; AMD/NVIDIA cards fall back to basic display
+  (simpledrm/fbdev) without GPU acceleration. Intel is the priority
 - **Video** — hardware decoding (VA-API) so YouTube plays smoothly without
   loading the CPU
 - **Core apps** — Ishu Files, Ishu Tasks, Ishu Notes, Ishu Terminal,
@@ -98,11 +100,12 @@ finalize, trim, iso). The BIOS El Torito image is generated during the
 ISO stage with grub-mkimage; no prebuilt blob is needed. The build
 downloads Debian trixie packages over the network, so the result tracks
 the trixie archive at build time; `packages-manifest.txt` records the
-exact package versions in the shipped 1.3 ISO.
+exact package versions in the shipped 1.3.1 ISO.
 
 ## Status and honest limits
 
-- Version 1.3 (bug fix patch: security, installer, driver and stability fixes). Tested booting and installing in a 1 GB
+- Version 1.3.1 (patch: login/lock password typing, alongside free-space
+  check, libz3/Mesa, kernel updates, sleep locking, driver claims). Tested booting and installing in a 1 GB
   virtual machine;
   the installer was verified on a blank virtual disk (BIOS and UEFI
   Secure Boot). Real-hardware testing is still ongoing — reports welcome.
