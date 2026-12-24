@@ -1,5 +1,7 @@
 # Ishu OS
 
+**Made with ♥ in Pakistan, for every old PC on Earth.**
+
 A complete desktop operating system for lightweight PCs. The whole ISO is
 under 500 MB, it installs to disk, and it runs on machines with 1 GB of RAM —
 about 290 MB used at idle on the desktop.
