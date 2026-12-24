@@ -2245,7 +2245,7 @@ public:
           "flatpak-bootstrap) sudo apt-get update && sudo apt-get install -y -- flatpak && "
           "flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && "
           "flatpak install -y --user flathub \"$ISHU_PKG\";; "
-          "update) sudo apt-get update && sudo apt-get upgrade -y; "
+          "update) sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y; "
           "command -v flatpak >/dev/null && flatpak update -y --user;; "
           "*) echo 'Unknown action';; esac; "
           "echo; echo Done. Press Enter.; read",
@@ -2997,7 +2997,7 @@ public:
             auto *b=new QLabel(v); b->setStyleSheet("font-weight:600;background:transparent;");
             h->addWidget(a); h->addWidget(b); h->addStretch(); cl->addLayout(h);
         };
-        add("OS","Ishu OS 1.3"); add("Kernel","Linux "+runOut("uname",{"-r"},1500).trimmed());
+        add("OS","Ishu OS 1.3.1"); add("Kernel","Linux "+runOut("uname",{"-r"},1500).trimmed());
         add("Desktop","Ishu Desktop"); add("Store","Ishu Store");
         add("Memory",mem);
         if(!cpu.isEmpty()) add("Processor",cpu);
@@ -3036,7 +3036,7 @@ public:
         l->addWidget(card);
         auto *upd=new QPushButton("Check for Updates"); upd->setObjectName("primary");
         connect(upd,&QPushButton::clicked,this,[]{
-            launchTerminal("sudo apt-get update && sudo apt-get upgrade -y; echo; echo Ishu OS is up to date. Press Enter.; read");
+            launchTerminal("sudo apt-get update && sudo apt-get upgrade --with-new-pkgs -y; echo; echo Ishu OS is up to date. Press Enter.; read");
         });
         l->addWidget(upd);
         l->addStretch(); return w;
@@ -4403,7 +4403,7 @@ public:
         auto *ss=new QLabel("Fast, light and beautiful —\neven on 1 GB RAM.");
         ss->setObjectName("muted"); sl->addWidget(ss);
         sl->addStretch();
-        auto *ver=new QLabel("Ishu OS 1.3"); ver->setObjectName("muted"); sl->addWidget(ver);
+        auto *ver=new QLabel("Ishu OS 1.3.1"); ver->setObjectName("muted"); sl->addWidget(ver);
         auto *main=new QWidget();
         auto *l=new QVBoxLayout(main); l->setContentsMargins(28,26,28,22); l->setSpacing(12);
         auto *t=new QLabel("Choose a disk"); t->setObjectName("bigtitle"); l->addWidget(t);
@@ -4641,21 +4641,17 @@ public:
         applyStyle(this);
         show(); animateIn(this,0,520);
         activateWindow(); pass->setFocus();
-        // Grab both keyboard and mouse; retry while another client holds
-        // a grab, so input cannot leak to windows underneath.
+        // Grab keyboard and mouse through Qt, on Qt's own X connection.
+        // Grabbing through a second XOpenDisplay connection (xDisplay())
+        // starves Qt of key events: the password field stays empty.
+        // Keyboard grab goes to the password field itself so typing
+        // lands in it; mouse grab goes to the lock window.
         auto *grabT=new QTimer(this);
         connect(grabT,&QTimer::timeout,this,[this,grabT]{
-            Display *d=xDisplay(); if(!d){ grabT->stop(); return; }
-            Window win=(Window)winId();
-            if(!grabbedKb)
-                grabbedKb=XGrabKeyboard(d,win,True,GrabModeAsync,GrabModeAsync,
-                                        CurrentTime)==GrabSuccess;
-            if(!grabbedMs)
-                grabbedMs=XGrabPointer(d,win,True,
-                    ButtonPressMask|ButtonReleaseMask|PointerMotionMask,
-                    GrabModeAsync,GrabModeAsync,win,None,CurrentTime)==GrabSuccess;
-            XFlush(d);
-            if(grabbedKb && grabbedMs) grabT->stop();
+            if(!grabbedKb){ pass->grabKeyboard(); grabbedKb=true; }
+            if(!grabbedMs){ grabMouse(); grabbedMs=true; }
+            pass->setFocus();
+            grabT->stop();
         });
         grabT->start(300);
         auto *t=new QTimer(this);
@@ -4730,11 +4726,8 @@ public:
         pass->setText(QString(pass->text().size(), QChar('*')));
         pass->clear();
         if(rc==PAM_SUCCESS){
-            if(Display *d=xDisplay()){
-                XUngrabKeyboard(d,CurrentTime);
-                XUngrabPointer(d,CurrentTime);
-                XFlush(d);
-            }
+            pass->releaseKeyboard();
+            releaseMouse();
             grabbedKb=grabbedMs=false;
             playSound("login");
             if(loginMode){
